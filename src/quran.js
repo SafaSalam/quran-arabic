@@ -34,3 +34,5 @@ export const place = (quran, at) => {
 
 // A written word is new where its dictionary word first appears in the Quran.
 export const isFirst = (quran, wordId, at) => quran.words[wordId].at === at;
+
+export const loadGrammar = () => remember('data/grammar.json');
