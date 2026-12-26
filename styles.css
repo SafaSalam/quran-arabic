@@ -21,9 +21,8 @@ body { margin: 0; color: var(--silver); font: 300 1.0625rem/1.6 'Readex Pro', sy
 #app { max-width: 42rem; min-height: 100dvh; margin: 0 auto; padding: 1.25rem 1.25rem calc(2rem + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
 main { flex: 1; display: flex; flex-direction: column; }
 h1, h2 { font-weight: 500; line-height: 1.25; margin: 0; color: #fff; text-wrap: balance; }
-h1 { font-size: clamp(1.6rem, 6vw, 2.25rem); letter-spacing: -.015em; }
+h1 { font-size: clamp(1.6rem, 6vw, 2.25rem); letter-spacing: -.015em; margin-bottom: .5rem; }
 h2 { font-size: 1.2rem; margin-bottom: .35rem; }
-@media (max-width: 26rem) { .bar { font-size: .95rem; } }
 h1:focus { outline: none; }
 p { margin: 0; max-width: 60ch; }
 .quiet { color: #b3c3dc; }
@@ -39,26 +38,15 @@ button:hover, .button:hover { border-color: var(--silver); }
 .actions { display: flex; flex-direction: column; gap: .75rem; margin-top: 2rem; }
 
 /* Top bar */
-.bar { display: flex; align-items: center; gap: clamp(.7rem, 3.5vw, 1.25rem); white-space: nowrap; margin-bottom: 2.25rem; min-height: 3rem; }
-.bar .name { font-weight: 500; color: #fff; margin-right: auto; }
+.bar { display: flex; align-items: center; gap: clamp(1rem, 5vw, 1.75rem); white-space: nowrap; margin-bottom: 2.25rem; min-height: 3rem; }
 .bar a { color: #b3c3dc; text-decoration: none; padding: .6rem 0; }
 .bar a[aria-current] { color: #fff; box-shadow: inset 0 -2px var(--gold); }
 .track { flex: 1; height: .5rem; border-radius: 1rem; background: var(--indigo-deep); overflow: hidden; }
 .track > div { height: 100%; border-radius: inherit; background: var(--gold); transition: width .3s; }
 
-/* Verses */
-.verse { font-size: clamp(2.1rem, 9.5vw, 3.4rem); line-height: 2.05; color: var(--faded); margin: .5rem 0; }
-.verse .learned { color: var(--gold); }
-.verse .end { font-size: .75em; color: var(--silver); }
-.gloss { direction: rtl; display: flex; flex-wrap: wrap; gap: 1.25rem 1.5rem; padding: 0; margin: 1.25rem 0; list-style: none; }
-.gloss li { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 9.5rem; }
-.gloss [lang=ar] { font-size: 2.3rem; line-height: 2.25; color: var(--silver); }
-.gloss .learned [lang=ar] { color: var(--gold); }
-.gloss .elsewhere { opacity: .5; }
-.gloss [lang=en] { direction: ltr; line-height: 1.35; }
-.say { direction: ltr; color: #b3c3dc; font-size: .95rem; }
 .meaning { font-size: 1.2rem; color: #fff; }
-.note { background: var(--indigo-deep); border-radius: .6rem; padding: 1rem 1.15rem; margin-top: 1rem; }
+
+.say { direction: ltr; color: #b3c3dc; font-size: .95rem; font-weight: 300; }
 
 /* Questions */
 .word { font-size: clamp(3.2rem, 16vw, 5rem); line-height: 2.2; color: #fff; text-align: center; }
@@ -74,9 +62,6 @@ button:hover, .button:hover { border-color: var(--silver); }
 .choices button.right { background: var(--gold); color: var(--indigo-deep); }
 .choices button.wrong { border-color: var(--wrong); color: var(--wrong); }
 .choices button.right .say { color: inherit; }
-.answer { min-height: 6.5rem; border-bottom: 1.5px solid #5a78a8; padding: 1rem 0; display: flex; flex-wrap: wrap; gap: .5rem; align-content: flex-start; }
-.pieces { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
-.answer button, .pieces button { background: var(--indigo-raised); border-color: transparent; font-weight: 400; }
 .feedback { margin-top: auto; padding-top: 1.5rem; min-height: 8.5rem; }
 .feedback button { width: 100%; margin-top: .8rem; }
 .feedback p { color: #fff; }
@@ -108,12 +93,98 @@ section { margin-top: 2.5rem; }
 .file:focus-within { outline: 3px solid #fff; outline-offset: 3px; }
 .sources a { color: inherit; }
 
-/* The one flourish: newly learned words turn to gold when a verse is finished. */
+/* The one flourish: newly learned words turn to gold at the end of a session. */
 @keyframes gild { from { color: var(--faded); } to { color: var(--gold); } }
-.gild .learned { animation: gild 1.2s .3s both; }
+.gild .learned [lang=ar] { animation: gild 1.2s .3s both; }
+
+/* Verses as word lists */
+.back { color: #b3c3dc; display: inline-block; padding: .3rem 0; margin-bottom: .5rem; }
+.tabs { display: flex; gap: 1.5rem; margin: 1.5rem 0 1rem; border-bottom: 1.5px solid #3b5a8c; }
+.tabs a { color: #b3c3dc; text-decoration: none; padding: .6rem 0; }
+.tabs a[aria-current] { color: #fff; font-weight: 500; box-shadow: 0 1.5px var(--gold); }
+.legend { margin: 1rem 0; }
+.key-new { color: #fff; font-weight: 600; }
+.key-met { color: var(--gold); font-weight: 600; }
+.check { display: flex; align-items: center; gap: .6rem; min-height: 3rem; cursor: pointer; }
+.check input { width: 1.25rem; height: 1.25rem; accent-color: var(--gold); }
+.ayah { margin-top: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid #2b4a7d; content-visibility: auto; contain-intrinsic-size: auto 14rem; }
+.ayah h2 { font-size: 1rem; color: #b3c3dc; }
+.words { direction: rtl; display: flex; flex-wrap: wrap; gap: .4rem .35rem; }
+.w { direction: rtl; display: flex; flex-direction: column; align-items: center; border: 0; padding: 0 .5rem .4rem; min-width: 3rem; max-width: 10rem; font-weight: 300; line-height: 1.3; }
+.w:hover { background: var(--indigo-raised); }
+.w [lang=ar] { font-size: 1.95rem; line-height: 2.4; }
+.w .say { font-size: .82rem; }
+.w .m { direction: ltr; font-size: .95rem; color: #fff; }
+.w.new [lang=ar] { color: #fff; }
+.w.met [lang=ar] { color: var(--gold); }
+.w.met .m { visibility: hidden; height: 0; }
+.show-met .w.met .m, .w.met.open .m { visibility: visible; height: auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.vocabulary, .surahs, .found, .lessons, .relatives, .examples { list-style: none; margin: 0; padding: 0; }
+.vocabulary li { padding: .75rem 0; border-bottom: 1px solid #2b4a7d; }
+.vocabulary button, .found button { display: flex; align-items: center; gap: 1rem; width: 100%; border: 0; padding: 0; text-align: left; font-weight: 400; }
+.vocabulary button [lang=ar], .found button [lang=ar] { flex: 0 0 8.5rem; font-size: 1.9rem; line-height: 2; color: #fff; text-align: right; overflow-wrap: anywhere; }
+.vocabulary button .m { color: #fff; font-size: 1.1rem; }
+.vocabulary .say { display: block; }
+.vocabulary .learned button [lang=ar] { color: var(--gold); }
+.from { font-size: .95rem; margin-left: 9.5rem; }
+.from [lang=ar] { color: var(--gold); }
+.vocabulary + button { width: 100%; margin-top: 1rem; }
+.found button .quiet { margin-left: auto; font-size: .9rem; white-space: nowrap; }
+.surahs { margin-top: 1rem; }
+.surahs a, .lessons a { display: flex; align-items: baseline; gap: 1rem; min-height: 3.2rem; padding: .7rem 0; border-bottom: 1px solid #2b4a7d; color: #fff; text-decoration: none; }
+.surahs a:hover, .lessons a:hover { border-color: var(--silver); }
+.surahs [lang=ar] { margin-left: auto; font-size: 1.35rem; line-height: 1; }
+.number { flex: 0 0 2rem; color: #b3c3dc; font-weight: 300; }
+.lessons .quiet { margin-left: auto; }
+.lessons .learned .quiet { color: var(--gold); }
+.search { display: block; margin: 1.5rem 0 .5rem; }
+.search input { display: block; width: 100%; margin-top: .3rem; font: inherit; color: #fff; background: var(--indigo-deep); border: 1.5px solid #5a78a8; border-radius: .6rem; padding: .6rem .9rem; min-height: 3rem; }
+
+/* One word */
+.relatives { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.relatives li { display: flex; align-items: center; gap: .6rem; }
+.relatives [lang=ar] { font-size: 1.5rem; line-height: 1.9; }
+.relatives .learned [lang=ar] { color: var(--gold); }
+.root { background: var(--indigo-deep); border-radius: .6rem; padding: .9rem 1.15rem; margin-top: .5rem; }
+.root h3 { font-size: 1rem; font-weight: 500; color: #fff; margin: .8rem 0 0; }
+.letters { font-size: 1.5rem; line-height: 1.6; color: var(--gold); margin-right: .5rem; }
+.context { margin-bottom: 1rem; }
+.context [lang=ar] { font-size: 1.5rem; line-height: 2.1; color: var(--faded); max-height: 9.5rem; overflow: auto; max-width: none; }
+.context .here { color: #fff; }
+.word + .prompt, .say + .prompt { margin: .3rem auto 1rem; }
+dialog { border: 0; padding: 0; color: var(--silver); background: var(--indigo); border-radius: 1rem 1rem 0 0; width: min(100%, 36rem); max-width: none; max-height: 88dvh; margin: auto auto 0; }
+dialog::backdrop { background: rgb(5 14 32 / .65); }
+.panel { padding: 1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); }
+.panel .word { font-size: 3rem; }
+.panel h2 { margin-top: 1.2rem; }
+.panel > .primary { width: 100%; margin-top: .75rem; }
+.panel .actions { margin-top: 1rem; }
+.panel [role=status] { margin-top: .8rem; }
+dl { margin: 0; }
+dl div { display: grid; grid-template-columns: 7rem 1fr; gap: .75rem; padding: .3rem 0; align-items: baseline; }
+dt { color: #b3c3dc; }
+dd { margin: 0; color: #fff; }
+dd [lang=ar] { font-size: 1.4rem; line-height: 1.5; }
+.fuller { margin-top: .6rem; }
+
+/* Today and grammar */
+.opening { font-size: clamp(2.1rem, 9.5vw, 3.2rem); line-height: 2; color: var(--gold); }
+.upcoming { display: flex; flex-wrap: wrap; gap: 0 1.5rem; font-size: clamp(2.1rem, 9vw, 3rem); line-height: 2; color: var(--faded); max-width: none; }
+.grammar-next a { color: #fff; display: inline-block; padding: .4rem 0; }
+.foot { margin-top: auto; padding-top: 2.5rem; }
+.body { margin-top: .9rem; }
+table { border-collapse: collapse; margin-top: 1.25rem; width: 100%; }
+td { padding: .35rem .9rem .35rem 0; border-bottom: 1px solid #2b4a7d; color: #fff; }
+td [lang=ar] { font-size: 1.6rem; line-height: 1.9; white-space: nowrap; }
+td.say { color: #b3c3dc; }
+.examples li { display: flex; flex-direction: column; padding: .6rem 0; border-bottom: 1px solid #2b4a7d; }
+.examples [lang=ar] { font-size: 1.9rem; line-height: 2; color: var(--gold); text-align: left; unicode-bidi: isolate; align-self: flex-start; }
 
 @media (min-width: 34rem) {
   .actions { flex-direction: row; flex-wrap: wrap; }
   .choices { grid-template-columns: 1fr 1fr; }
+  dialog { margin: auto; border-radius: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
