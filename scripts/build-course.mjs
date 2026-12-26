@@ -58,6 +58,10 @@ for (const segments of wordSegments.values()) {
   counts.set(key, (counts.get(key) ?? 0) + 1);
 }
 
+// Inside a verse the "a" of al- is dropped ("r-raḥmān"). On its own the word
+// is said in full ("ar-raḥmān").
+const sayAlone = (say) => (/^(l-|ll|(.)-\2)/u.test(say) ? `a${say}` : say);
+
 const words = {};
 const verses = [];
 const lessons = [];
@@ -87,7 +91,7 @@ for (const surah of surahs) {
       const fresh = [];
       for (const word of verseWords.slice(from, to)) {
         if (words[word.key]) continue;
-        words[word.key] = { ar: word.ar, say: word.say, meaning: word.meaning, root: word.root, count: counts.get(word.key) };
+        words[word.key] = { ar: word.ar, say: sayAlone(word.say), meaning: word.meaning, root: word.root, count: counts.get(word.key) };
         fresh.push(word.key);
       }
       if (fresh.length > MAX_NEW_WORDS) throw new Error(`${id}: ${fresh.length} new words in one lesson`);

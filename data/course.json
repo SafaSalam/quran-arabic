@@ -10,21 +10,21 @@
   },
   "اللَّه:N": {
    "ar": "ٱللَّهِ",
-   "say": "llāhi",
+   "say": "allāhi",
    "meaning": "Allah",
    "root": "أله",
    "count": 2699
   },
   "رَحْمٰن:N": {
    "ar": "ٱلرَّحۡمَٰنِ",
-   "say": "r-raḥmāni",
+   "say": "ar-raḥmāni",
    "meaning": "the Most Compassionate",
    "root": "رحم",
    "count": 57
   },
   "رَحِيم:N": {
    "ar": "ٱلرَّحِيمِ",
-   "say": "r-raḥīm",
+   "say": "ar-raḥīm",
    "meaning": "the Most Merciful",
    "root": "رحم",
    "count": 116
@@ -45,7 +45,7 @@
   },
   "عالَم:N": {
    "ar": "ٱلۡعَٰلَمِينَ",
-   "say": "l-ʿālamīn",
+   "say": "al-ʿālamīn",
    "meaning": "the worlds",
    "root": "علم",
    "count": 73
@@ -66,7 +66,7 @@
   },
   "دِين:N": {
    "ar": "ٱلدِّينِ",
-   "say": "d-dīn",
+   "say": "ad-dīn",
    "meaning": "Judgement",
    "root": "دين",
    "count": 92
@@ -100,21 +100,21 @@
   },
   "صِراط:N": {
    "ar": "ٱلصِّرَٰطَ",
-   "say": "ṣ-ṣirāṭa",
+   "say": "aṣ-ṣirāṭa",
    "meaning": "the path",
    "root": "صرط",
    "count": 45
   },
   "مُسْتَقِيم:N": {
    "ar": "ٱلۡمُسۡتَقِيمَ",
-   "say": "l-mustaqīm",
+   "say": "al-mustaqīm",
    "meaning": "the straight",
    "root": "قوم",
    "count": 37
   },
   "الَّذِي:N": {
    "ar": "ٱلَّذِينَ",
-   "say": "lladhīna",
+   "say": "alladhīna",
    "meaning": "those who",
    "count": 1468
   },
@@ -140,7 +140,7 @@
   },
   "مَغْضُوب:N": {
    "ar": "ٱلۡمَغۡضُوبِ",
-   "say": "l-maghḍūbi",
+   "say": "al-maghḍūbi",
    "meaning": "those who earned anger",
    "root": "غضب",
    "count": 1
@@ -153,7 +153,7 @@
   },
   "ضالّ:N": {
    "ar": "ٱلضَّآلِّينَ",
-   "say": "ḍ-ḍāllīn",
+   "say": "aḍ-ḍāllīn",
    "meaning": "those who go astray",
    "root": "ضلل",
    "count": 14
@@ -180,7 +180,7 @@
   },
   "صَمَد:N": {
    "ar": "ٱلصَّمَدُ",
-   "say": "ṣ-ṣamad",
+   "say": "aṣ-ṣamad",
    "meaning": "the One all depend on",
    "root": "صمد",
    "count": 1
@@ -227,7 +227,7 @@
   },
   "فَلَق:N": {
    "ar": "ٱلۡفَلَقِ",
-   "say": "l-falaq",
+   "say": "al-falaq",
    "meaning": "the daybreak",
    "root": "فلق",
    "count": 1
@@ -280,7 +280,7 @@
   },
   "نَفّاثَة:N": {
    "ar": "ٱلنَّفَّـٰثَٰتِ",
-   "say": "n-naffāthāti",
+   "say": "an-naffāthāti",
    "meaning": "those who blow",
    "root": "نفث",
    "count": 1
@@ -293,7 +293,7 @@
   },
   "عُقْدَة:N": {
    "ar": "ٱلۡعُقَدِ",
-   "say": "l-ʿuqad",
+   "say": "al-ʿuqad",
    "meaning": "the knots",
    "root": "عقد",
    "count": 4
@@ -314,7 +314,7 @@
   },
   "ناس:N": {
    "ar": "ٱلنَّاسِ",
-   "say": "n-nās",
+   "say": "an-nās",
    "meaning": "mankind",
    "root": "أنس",
    "count": 241
@@ -335,14 +335,14 @@
   },
   "وَسْواس:N": {
    "ar": "ٱلۡوَسۡوَاسِ",
-   "say": "l-waswāsi",
+   "say": "al-waswāsi",
    "meaning": "the whisperer",
    "root": "وسوس",
    "count": 1
   },
   "خَنّاس:N": {
    "ar": "ٱلۡخَنَّاسِ",
-   "say": "l-khannās",
+   "say": "al-khannās",
    "meaning": "who slips away",
    "root": "خنس",
    "count": 1
@@ -363,7 +363,7 @@
   },
   "جِنَّة:N": {
    "ar": "ٱلۡجِنَّةِ",
-   "say": "l-jinnati",
+   "say": "al-jinnati",
    "meaning": "the jinn",
    "root": "جنن",
    "count": 10
@@ -383,7 +383,7 @@
   },
   "إِنسان:N": {
    "ar": "ٱلۡإِنسَٰنَ",
-   "say": "l-insāna",
+   "say": "al-insāna",
    "meaning": "the human being",
    "root": "أنس",
    "count": 71
@@ -417,7 +417,7 @@
   },
   "صالِحَة:N": {
    "ar": "ٱلصَّـٰلِحَٰتِ",
-   "say": "ṣ-ṣāliḥāti",
+   "say": "aṣ-ṣāliḥāti",
    "meaning": "good deeds",
    "root": "صلح",
    "count": 62
@@ -452,7 +452,7 @@
   },
   "كَوْثَر:N": {
    "ar": "ٱلۡكَوۡثَرَ",
-   "say": "l-kawthar",
+   "say": "al-kawthar",
    "meaning": "abundance, al-Kawthar",
    "root": "كثر",
    "count": 1
@@ -480,7 +480,7 @@
   },
   "أَبْتَر:N": {
    "ar": "ٱلۡأَبۡتَرُ",
-   "say": "l-abtar",
+   "say": "al-abtar",
    "meaning": "the one cut off",
    "root": "بتر",
    "count": 1
