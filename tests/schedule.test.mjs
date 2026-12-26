@@ -5,6 +5,7 @@ import * as s from '../src/schedule.js';
 
 const D = '2027-01-10';
 const answer = (progress, keys, day, right = true) => keys.reduce((p, k) => s.recordAnswer(p, k, right, day), progress);
+const list = Array.from({ length: 60 }, (_, i) => ({ key: `w${i}`, count: 1 }));
 const many = Array.from({ length: 40 }, (_, i) => `w${i}`);
 
 test('days use the local date and cross month and leap boundaries', () => {
@@ -36,43 +37,53 @@ test('a forgotten word returns tomorrow but stays learned', () => {
 
 test('reviews are capped however many words are due', () => {
   const p = answer(s.newProgress(), many, D);
-  assert.equal(s.planSession(p, 30, addDays(D, 1)).reviews.length, s.REVIEW_CAP);
-  assert.equal(s.planSession(p, 30, addDays(D, 1), 'short').reviews.length, s.SHORT_CAP);
+  assert.equal(s.planSession(p, list, addDays(D, 1)).reviews.length, s.REVIEW_CAP);
+  assert.equal(s.planSession(p, list, addDays(D, 1), { size: 'short' }).reviews.length, s.SHORT_CAP);
 });
 
 test('one or two missed days change nothing', () => {
   const p = answer(s.newProgress(), ['a'], D);
-  assert.equal(s.planSession(p, 30, addDays(D, 2)).kind, 'full');
+  assert.equal(s.planSession(p, list, addDays(D, 2)).kind, 'full');
 });
 
-test('after a break, a short session of the strongest words and no new verse', () => {
+test('after a break, a short session of the strongest words and no new words', () => {
   let p = answer(s.newProgress(), many, D);
   p = answer(p, ['w7'], addDays(D, 1));
   const back = addDays(D, 60);
-  const plan = s.planSession(p, 30, back);
+  const plan = s.planSession(p, list, back);
   assert.equal(plan.kind, 'comeback');
-  assert.equal(plan.lesson, null);
+  assert.deepEqual(plan.fresh, []);
   assert.equal(plan.reviews.length, s.COMEBACK_CAP);
   assert.equal(plan.reviews[0], 'w7');
   p = answer(p, plan.reviews, back);
-  assert.equal(s.planSession(p, 30, back).kind, 'full');
+  assert.equal(s.planSession(p, list, back).kind, 'full');
 });
 
-test('a new person starts with a verse, even on a short day', () => {
+test('a new person starts with words, even on a short day', () => {
   for (const size of ['full', 'short']) {
-    assert.deepEqual(s.planSession(s.newProgress(), 30, D, size), { kind: 'full', reviews: [], lesson: 0 });
+    assert.deepEqual(s.planSession(s.newProgress(), list, D, { size }), { kind: 'full', reviews: [], fresh: ['w0', 'w1', 'w2', 'w3', 'w4'] });
   }
 });
 
-test('finishing moves to the next verse only when there was one', () => {
-  const p = s.newProgress();
-  assert.equal(s.finishSession(p, { lesson: 0 }, D).nextLesson, 1);
-  assert.equal(s.finishSession(p, { lesson: null }, D).nextLesson, 0);
+test('new words come in reading order, skipping ones already met', () => {
+  const p = answer(s.newProgress(), ['w0', 'w2'], D);
+  assert.deepEqual(s.nextWords(p, list, 3), ['w1', 'w3', 'w4']);
 });
 
-test('when every verse is done there is still something to practise', () => {
-  const p = { ...answer(s.newProgress(), many, D), nextLesson: 30 };
-  const plan = s.planSession(p, 30, D);
-  assert.equal(plan.lesson, null);
+test('a word marked as known counts, and is checked later', () => {
+  const p = s.markKnown(s.newProgress(), 'w0', D);
+  assert.equal(p.cards.w0.learned, true);
+  assert.equal(p.cards.w0.due, addDays(D, 16));
+});
+
+test('a grammar lesson counts as practising', () => {
+  const p = s.finishGrammar(s.finishGrammar(s.newProgress(), 0, D), 0, D);
+  assert.deepEqual([p.grammar, p.days], [[0], [D]]);
+});
+
+test('when every word has been met there is still something to practise', () => {
+  const p = answer(s.newProgress(), list.map((w) => w.key), D);
+  const plan = s.planSession(p, list, D);
+  assert.deepEqual(plan.fresh, []);
   assert.equal(plan.reviews.length, s.REVIEW_CAP);
 });

@@ -1,17 +1,17 @@
 # Ayah by Ayah
 
-Learn to understand the Quran in Arabic, one verse at a time, in about five minutes a day.
+Learn the meaning of every word in the Quran, in the order the Quran uses them, starting from Al-Fatihah.
 
-The first course has 30 short lessons covering Al-Fatiha, Al-Ikhlas, Al-Falaq, An-Nas, Al-Asr and Al-Kawthar. Its 71 words, in their various forms, make up about 32% of all the words in the Quran.
+The Quran has 77,429 written words, but only about 4,800 different ones. Because they repeat so much, the new words thin out quickly: by Ya-Sin, only 20 of the surah's 725 words are new.
 
-## Built for people who stop and start
+## What it does
 
-- **One verse a day**, or a two-minute version when you're busy.
-- **Answering one question counts** as practising that day.
-- **No streaks.** You see the days you practised this month, never the ones you missed.
-- **No backlog.** Reviews are spaced out and capped at 8 a session.
-- **An easy way back.** After 3 days or more away, you start with 5 words you knew well.
-- **Tied to a habit.** You choose when to practise and can add a daily calendar reminder.
+- **Words:** all 114 surahs, word by word. New words are white. Words you've met are gold, with the meaning hidden until you tap.
+- **Roots:** each word shows its root, what the root means, and other words that grow from it.
+- **Grammar:** 20 short lessons, with examples and questions from the Quran.
+- **Daily practice:** 5, 10 or 15 new words a day, plus spaced reviews. When you know every word of a verse, you read it.
+
+It's built for people who stop and start. There are no streaks, reviews are capped at 10 a session, a two-minute session counts, and after 3 days or more away you start with a few familiar words.
 
 There are no accounts. Progress stays on your device, with a backup file to move it.
 
@@ -33,20 +33,23 @@ npm test
 
 In the repository's settings, open Pages, choose "Deploy from a branch", then `main` and `/ (root)`.
 
-## Change the lessons
+## Change the content
 
-Meanings and notes are in `content/course.mjs`. After editing, rebuild the course data:
+- `content/grammar.mjs`: the grammar lessons
+- `content/short-meanings.mjs`: hand-written meanings for words where the automatic choice was unclear
+
+After editing either one, rebuild the data. This downloads the sources the first time.
 
 ```bash
-npm run build:course
+npm run build:quran
 ```
 
-The build adds the verse text and word counts from the sources below, and stops if a verse's words and meanings don't line up.
+## How words are counted
 
-## Sources
+Different forms of a word count as one: `قَالَ` (he said) and `يَقُولُ` (he says) are both "to say". A word is new where any of its forms first appears. Knowing a word doesn't always mean knowing every sense of it, so treat the percentages as a guide.
 
-- **Verse text:** [Noble Quran Encyclopedia](https://quranenc.com), through [quran-json](https://github.com/risan/quran-json) (CC BY 4.0)
-- **Dictionary words, roots and counts:** [Quranic Arabic Corpus](https://corpus.quran.com) (GNU GPL), through [quran-morphology](https://github.com/mustafa0x/quran-morphology)
-- **Fonts:** Amiri Quran and Readex Pro (SIL Open Font License, in `fonts/`)
+## Sources and checking
 
-Word meanings, verse meanings, pronunciation and notes were drafted with AI and **have not yet been checked by a scholar or teacher**. For interpretation, use a trusted translation and tafsir.
+`data/NOTICE.md` lists where the text, meanings and roots come from, and their licences. Read it before reusing the data, especially for anything commercial.
+
+The Quran text is Tanzil's, unchanged. The grammar lessons, the short meanings and the pronunciations **have not yet been checked by a scholar or teacher**, and the root meanings come from a dictionary written with AI from classical sources. For interpretation, use a trusted translation and tafsir.

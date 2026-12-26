@@ -1,27 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { prepare } from '../src/quran.js';
 import { newState, readState } from '../src/store.js';
 import { recordAnswer } from '../src/schedule.js';
 import { calendarFile, googleCalendarLink } from '../src/calendar.js';
 
-const course = JSON.parse(readFileSync(new URL('../data/course.json', import.meta.url)));
+const quran = prepare(JSON.parse(readFileSync(new URL('../data/words.json', import.meta.url))));
 
 test('a backup restores exactly', () => {
-  const state = { ...newState(), habit: 'isha', time: '20:45', showSay: false };
-  state.progress = recordAnswer(state.progress, Object.keys(course.words)[0], true, '2027-01-01');
-  assert.deepEqual(readState(JSON.parse(JSON.stringify(state)), course), state);
+  const state = { ...newState(), habit: 'isha', time: '20:45', showSay: false, perDay: 10 };
+  state.progress = recordAnswer(state.progress, quran.words[0].key, true, '2027-01-01');
+  assert.deepEqual(readState(JSON.parse(JSON.stringify(state)), quran), state);
 });
 
 test('files that are not backups are refused, and bad values dropped', () => {
   for (const bad of [null, [], 'x', {}, { progress: {} }, { progress: { version: 1, cards: null, days: [] } }]) {
-    assert.equal(readState(bad, course), null);
+    assert.equal(readState(bad, quran), null);
   }
-  const clean = readState({ habit: 'toString', time: '99:99', progress: { version: 1, nextLesson: 900, cards: { nope: {}, 'رَبّ:N': { due: 'x' } }, days: ['bad', '2027-01-02', '2027-01-02'] } }, course);
+  const clean = readState({ habit: 'toString', time: '99:99', progress: { version: 1, grammar: [1, 1, 'x'], cards: { nope: {}, 'رَبّ:N': { due: 'x' } }, days: ['bad', '2027-01-02', '2027-01-02'] } }, quran);
   assert.equal(clean.habit, null);
   assert.equal(clean.time, '06:00');
-  assert.equal(clean.progress.nextLesson, course.lessons.length);
+  assert.equal(clean.progress.version, 2);
   assert.deepEqual(clean.progress.cards, {});
+  assert.deepEqual(clean.progress.grammar, [1]);
   assert.deepEqual(clean.progress.days, ['2027-01-02']);
 });
 

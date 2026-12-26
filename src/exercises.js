@@ -1,5 +1,6 @@
 // Turns a session plan into a list of steps for the screen to show.
 const ARABIC_CHOICES_FROM = 3; // strength at which questions flip to meaning -> Arabic
+const GROUP = 5; // new words shown before they are asked about
 
 export function shuffle(list, random = Math.random) {
   const copy = [...list];
@@ -10,37 +11,40 @@ export function shuffle(list, random = Math.random) {
   return copy;
 }
 
-export function wordQuestion(course, key, { strength = 0, nearby = [], random = Math.random } = {}) {
-  const others = Object.keys(course.words).filter((k) => k !== key);
-  const close = shuffle(nearby.filter((k) => k !== key), random);
-  const pool = [...new Set([...close, ...shuffle(others, random)])];
-  return {
-    type: 'word',
-    key,
-    ask: strength >= ARABIC_CHOICES_FROM ? 'arabic' : 'meaning',
-    choices: shuffle([key, ...pool.slice(0, 3)], random),
-  };
+const FILLER = new Set(['to', 'the', 'a', 'an', 'of', 'be', 'or', 'and', 'in', 'on', 'with', 'for', 'one', 'who', 'those', 'person', 'make', 'give', 'give', 'most', 'all']);
+const stems = (meaning) => meaning.toLowerCase().split(/[^\p{L}]+/u).filter((w) => w && !FILLER.has(w)).map((w) => w.slice(0, 5));
+
+// Two words are too close to appear as rival answers if their meanings share a
+// word or they grow from the same root.
+export function tooClose(a, b) {
+  if (a.meaning === b.meaning || (a.root && a.root === b.root)) return true;
+  const mine = stems(a.meaning);
+  const theirs = stems(b.meaning);
+  if (!mine.length || !theirs.length) return a.meaning.toLowerCase().split(/\W+/).some((w) => b.meaning.toLowerCase().split(/\W+/).includes(w));
+  return mine.some((w) => theirs.includes(w));
 }
 
-export function buildSteps(course, progress, plan, random = Math.random) {
-  const known = Object.keys(progress.cards);
-  const steps = shuffle(plan.reviews, random).map((key) =>
-    wordQuestion(course, key, { strength: progress.cards[key]?.strength, nearby: shuffle(known, random).slice(0, 6), random }));
-
-  if (plan.lesson !== null) {
-    const lesson = course.lessons[plan.lesson];
-    const verse = course.verses.find((v) => v.id === lesson.verse);
-    const inLesson = [...new Set(verse.words.slice(lesson.from, lesson.to).map((w) => w.key))];
-    const quizzed = lesson.fresh.length ? lesson.fresh : inLesson;
-    steps.push({ type: 'verse', lesson: plan.lesson });
-    for (const key of shuffle(quizzed, random)) steps.push(wordQuestion(course, key, { nearby: inLesson, random }));
-    steps.push({ type: 'order', lesson: plan.lesson, pieces: mixed(lesson.meaning, random) });
+export function wordQuestion(quran, key, { strength = 0, nearby = [], random = Math.random } = {}) {
+  const word = quran.byKey.get(key);
+  const verb = word.meaning.startsWith('to ');
+  const id = quran.words.indexOf(word);
+  const around = quran.words.slice(Math.max(0, id - 60), id + 60);
+  const sameKind = around.filter((w) => w.meaning.startsWith('to ') === verb);
+  const choices = [word];
+  for (const other of [...shuffle(nearby, random).map((k) => quran.byKey.get(k)), ...shuffle(sameKind, random), ...shuffle(around, random)]) {
+    if (choices.length === 4) break;
+    if (choices.every((chosen) => !tooClose(chosen, other))) choices.push(other);
   }
-  return steps;
+  return { type: 'word', key, ask: strength >= ARABIC_CHOICES_FROM ? 'arabic' : 'meaning', choices: shuffle(choices.map((w) => w.key), random) };
 }
 
-// A shuffle that never hands over the answer already in order.
-function mixed(pieces, random) {
-  const result = shuffle(pieces, random);
-  return result.every((piece, i) => piece === pieces[i]) ? [...result.slice(1), result[0]] : result;
+export function buildSteps(quran, progress, plan, random = Math.random) {
+  const steps = shuffle(plan.reviews, random).map((key) => wordQuestion(quran, key, { strength: progress.cards[key]?.strength, random }));
+  for (let i = 0; i < plan.fresh.length; i += GROUP) {
+    const group = plan.fresh.slice(i, i + GROUP);
+    steps.push(...group.map((key) => ({ type: 'meet', key })));
+    steps.push(...shuffle(group, random).map((key) => wordQuestion(quran, key, { nearby: group, random })));
+  }
+  if (plan.fresh.length) steps.push({ type: 'read', fresh: plan.fresh });
+  return steps;
 }
