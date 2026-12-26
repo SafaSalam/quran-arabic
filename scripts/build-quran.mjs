@@ -171,6 +171,7 @@ const plain = (ar) => ar.replace(/[\u06D6-\u06DC\u06DE\u06E9]/g, '').trim();
 function messiness(segments, ar) {
   const stem = stemOf(segments);
   let score = segments.filter((s) => s !== stem).reduce((sum, s) => sum + (has(s, 'DET') ? 1 : 4), 0);
+  if (has(stem, 'INL')) return 0;
   if (stem.type === 'V' && !(has(stem, 'PERF') && has(stem, '3MS') && !has(stem, 'PASS'))) score += 3;
   if (stem.type === 'N' && stem.features.some((f) => /^(M|F)?[PD]$/.test(f))) score += 1;
   if (/^\p{L}\u0651|[\u06E2\u06E5\u06E6\u06ED\u06E8]/u.test(ar)) score += 0.5;
@@ -199,14 +200,22 @@ locations.forEach((at, i) => {
 
 // ---- roots ----
 
+// The dictionary's summaries open with scholarly phrasing. Keep the idea itself:
+// "The root has two principal semantic orientations: X, and Y" -> "Two ideas: X, and Y"
+function plainIdea(summary) {
+  if (/(does not|do not) (establish|support|provide)|provides no|^No (independent|root|single|general)/.test(summary)) return 'The sources give no single meaning for this root.';
+  const several = summary.match(/^[^:]{0,110}\b(two|three|four|several)\b[^:]{0,80}: /i);
+  if (several) return `${several[1][0].toUpperCase()}${several[1].slice(1).toLowerCase()} ideas: ${summary.slice(several[0].length)}`;
+  const opening = /^(?:(?:The|A|An|This|Its|Classical|supplied|lexical|semantic|Quranic|central|basic|core|principal|general|single|broad|main|root(?:'s|’s)?|evidence|orientation|principle|field|sense|meaning|idea|image|of|for|this|the|is|has|a)\s+)*?(?:cent(?:er|re)(?:s|ed)(?: (?:the|this) root(?:(?:'s|’s) [\w\s-]*?field)?)? on|oriented (?:toward|towards|around|to)|orientation (?:is )?(?:toward|towards|of|around)|principle (?:is|of)|sense of|idea of|chiefly conveys|principally concerns|denotes|concerns|expresses|conveys|signifies|relates to|refers to|indicates|associated with|develops (?:from|around)|orientation is|(?:A|The) root of)\s+/i;
+  return summary.replace(opening, '').replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+}
+
 const RENAMED = { لألأ: 'لؤلؤ', طمن: 'طمأن', مءي: 'مأي', هأت: 'هات', ندو: 'ندي', 'ر ف ق': 'رفق' };
 const roots = {};
 for (const file of (await readdir(`${CACHE}/roots/data/roots`)).sort()) {
   const entry = JSON.parse(await readFile(`${CACHE}/roots/data/roots/${file}`, 'utf8'));
   const name = RENAMED[entry.arabic] ?? entry.arabic;
-  roots[name] = entry.root_idea.summary
-    .replace(/^(The|A|This) root(?:’s|'s)? (centers on|is centered on|denotes|concerns|expresses|conveys|signifies|relates to|oriented toward|refers to|indicates) /, '')
-    .replace(/^./, (c) => c.toUpperCase());
+  roots[name] = plainIdea(entry.root_idea.summary);
   for (const form of entry.quranic_forms) {
     for (const example of form.quran_examples) {
       const word = words.get(keyAt.get(example.word_location));
@@ -232,7 +241,7 @@ function shortMeaning(word) {
 // ---- output ----
 
 const index = [...words.values()];
-for (const word of index) word.form = [...word.forms.values()].sort((a, b) => a.rank - b.rank || b.count - a.count)[0];
+for (const word of index) word.form = [...word.forms.values()].sort((a, b) => a.rank - b.rank || (word.key === 'letters' ? 0 : b.count - a.count))[0];
 const idOf = new Map(index.map((word, id) => [word.key, id]));
 const grammar = [];
 const grammarIds = new Map();
