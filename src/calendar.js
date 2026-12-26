@@ -1,6 +1,6 @@
 // A repeating calendar event is a reminder that needs no server or account.
 const MINUTES = 10;
-const TITLE = 'One verse of Quranic Arabic';
+const TITLE = 'Learn today’s Quran words';
 const compact = (day, time) => `${day.replaceAll('-', '')}T${time.replace(':', '')}00`;
 
 function endOf(day, time) {
