@@ -84,7 +84,7 @@ function identify(segments) {
 // ---- grammar in plain words ----
 
 const PEOPLE = {
-  '1S': 'I', '1P': 'we', '2MS': 'you (one man)', '2FS': 'you (one woman)', '2MD': 'you two', '2FD': 'you two', '2D': 'you two',
+  '1S': 'I', '1P': 'we', '2MS': 'you (singular)', '2FS': 'you (singular, a woman)', '2MD': 'you two', '2FD': 'you two', '2D': 'you two',
   '2MP': 'you all', '2FP': 'you all (women)', '3MS': 'he or it', '3FS': 'she or it', '3MD': 'they two', '3FD': 'they two', '3D': 'they two', '3MP': 'they', '3FP': 'they (women)',
 };
 const OWNERS = {
