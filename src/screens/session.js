@@ -3,7 +3,8 @@ import { toDay } from '../days.js';
 import { buildSteps } from '../exercises.js';
 import { loadRoots, loadSurah, place } from '../quran.js';
 import * as schedule from '../schedule.js';
-import { arabic, button, choices, feedback, h, loadFailed, percent, plural, sessionBar, show, topBar } from '../ui.js';
+import { folio } from '../folio.js';
+import { arabic, button, choices, feedback, h, loadFailed, percent, plural, sessionBar, show, star, topBar } from '../ui.js';
 import { reminder } from './settings.js';
 import { rootDetails } from './word.js';
 
@@ -60,8 +61,8 @@ function meetStep({ key }) {
     session.steps = session.steps.filter((s, i) => i <= session.at || s.key !== key);
     next();
   };
-  show(bar(), h('main', {},
-    h('h1', {}, 'New word'),
+  show(bar(), h('main', { class: 'focus' },
+    h('h1', { class: 'ask' }, 'New word'),
     h('p', { lang: 'ar', class: 'word' }, word.ar),
     app.state.showSay && h('p', { class: 'say' }, word.say),
     h('p', { class: 'prompt' }, word.meaning),
@@ -69,7 +70,7 @@ function meetStep({ key }) {
       h('p', { lang: 'ar' }, row.flatMap((w, i) => [h('span', { class: i === position - 1 && 'here' }, w[0]), ' '])),
       h('p', { class: 'quiet' }, `${place(quran, word.at)}. Here it means “${row[position - 1][2].replace(/[.,;]+$/, '')}”.`)),
     root,
-    h('div', { class: 'actions' }, button('Got it', next, 'primary'), button('I know this already', known))));
+    h('div', { class: 'actions stick' }, button('Got it', next, 'primary'), button('I know this already', known))));
 }
 
 function wordStep(step) {
@@ -89,9 +90,9 @@ function wordStep(step) {
     result.say(right ? (word.count === 1 ? 'Yes. This word appears once in the Quran.' : `Yes. This word appears ${word.count.toLocaleString('en')} times in the Quran.`)
       : [arabic(word.ar), ` means “${word.meaning}”. You’ll see it again in a moment.`]);
   };
-  show(bar(), h('main', {},
-    h('h1', {}, toArabic ? 'Which word means this?' : 'What does this mean?'),
-    toArabic ? h('p', { class: 'prompt' }, word.meaning) : [h('p', { lang: 'ar', class: 'word' }, word.ar), app.state.showSay && h('p', { class: 'say' }, word.say)],
+  show(bar(), h('main', { class: 'focus' }, h('div', { class: 'stage' },
+    h('h1', { class: 'ask' }, toArabic ? 'Which word means this?' : 'What does this mean?'),
+    toArabic ? h('p', { class: 'prompt' }, word.meaning) : [h('p', { lang: 'ar', class: 'word' }, word.ar), app.state.showSay && h('p', { class: 'say' }, word.say)]),
     choices(options, step.choices.indexOf(step.key), answer, toArabic ? 'arabic' : ''), result.box));
 }
 
@@ -115,12 +116,12 @@ function readStep({ fresh }) {
     h('h1', {}, verses.length === 1 ? 'You know every word of this verse' : `You know every word of these ${verses.length} verses`),
     h('p', {}, 'Work out the meaning yourself. Tap any word to check it.'),
     verses.map(({ surah, verse, words }) => h('section', { class: 'ayah' },
-      h('h2', {}, `${quran.surahs[surah - 1].name}, verse ${verse}`),
+      h('h2', { class: 'quiet' }, `${quran.surahs[surah - 1].name}, verse ${verse}`),
       h('div', { class: 'words' }, words.map((w) => {
         const reveal = h('button', { type: 'button', class: 'w met', 'aria-expanded': 'false', onclick: () => { reveal.classList.add('open'); reveal.setAttribute('aria-expanded', 'true'); } },
           arabic(w[0]), app.state.showSay && h('span', { class: 'say' }, w[1]), h('span', { class: 'm' }, w[2]));
         return reveal;
-      })))),
+      }), star(verse)))),
     h('div', { class: 'actions' }, button('I’ve read it', next, 'primary'))));
 }
 
@@ -131,9 +132,10 @@ function doneScreen() {
   const firstTime = app.state.progress.days.length === 1 && !app.state.reminded;
   session = null;
   history.replaceState(null, '', '#today');
-  show(topBar('#today'), h('main', {},
-    h('h1', {}, plan.fresh.length ? `${plural(plan.fresh.length, 'new word')} learned` : comeback ? 'You’re back' : 'That counts'),
-    plan.fresh.length > 0 && h('ul', { class: 'relatives gild' }, plan.fresh.map((key) => {
+  show(topBar('#today'), h('main', { class: 'today' },
+    plan.fresh.length > 0 && folio(surahOf(plan.fresh[0]), plan.fresh, { gild: true }),
+    h('div', { class: 'beside' }, h('h1', {}, plan.fresh.length ? `${plural(plan.fresh.length, 'new word')} learned` : comeback ? 'You’re back' : 'That counts'),
+    plan.fresh.length > 0 && h('ul', { class: 'relatives' }, plan.fresh.map((key) => {
       const w = quran.byKey.get(key);
       return h('li', { class: 'learned' }, arabic(w.ar), h('span', {}, w.meaning));
     })),
@@ -141,8 +143,8 @@ function doneScreen() {
       ? `The words you know now make up ${percent(share)} of the Quran, up from ${percent(before)}.`
       : 'Today’s practice is saved. Your words will come back just before you’d forget them.'),
     firstTime && reminder('Want a reminder tomorrow?'),
-    h('div', { class: 'actions' },
+    h('div', { class: 'actions reach' },
       comeback && button('Learn new words', () => startSession('full'), 'primary'),
-      h('a', { class: comeback ? 'button' : 'button primary', href: '#today', onclick: () => dispatchEvent(new Event('hashchange')) }, 'Finish'))));
+      h('a', { class: comeback ? 'button' : 'button primary', href: '#today', onclick: () => dispatchEvent(new Event('hashchange')) }, 'Finish')))));
   if (firstTime) update({ reminded: true });
 }

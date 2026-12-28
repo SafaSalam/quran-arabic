@@ -1,11 +1,11 @@
 {
   "name": "Ayah by Ayah",
   "short_name": "Ayah by Ayah",
-  "description": "Learn the Arabic of the Quran one verse at a time.",
+  "description": "Learn the meaning of every word in the Quran, from Al-Fatihah.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#14305e",
-  "theme_color": "#14305e",
+  "background_color": "#102854",
+  "theme_color": "#102854",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

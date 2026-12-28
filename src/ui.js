@@ -27,9 +27,27 @@ export function show(...content) {
   }
 }
 
-const TABS = [['#today', 'Today'], ['#quran', 'Words'], ['#grammar', 'Grammar'], ['#progress', 'Progress']];
-export const topBar = (current) => h('nav', { class: 'bar', 'aria-label': 'Main' },
-  TABS.map(([hash, label]) => h('a', { href: hash, 'aria-current': current === hash ? 'page' : null }, label)));
+// The eight-pointed star that marks verses in many printed Qurans.
+export const star = (number) => h('span', { class: 'star', 'aria-hidden': 'true' }, h('span', {}, String(number)));
+
+export const meter = (share, label) => h('div', { class: 'track', role: 'progressbar', 'aria-label': label, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(share * 100) },
+  h('div', { style: `width:${share * 100}%` }));
+
+const TABS = [
+  ['#today', 'Today', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4"/>'],
+  ['#quran', 'Words', '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500Zm0 0v13"/>'],
+  ['#grammar', 'Grammar', '<path d="M12 21v-9m0 0C12 8 9 6 5 6c0 4 3 6 7 6Zm0 2c0-4 3-6 7-6 0 4-3 6-7 6Z"/>'],
+  ['#progress', 'Progress', '<path d="M5 20v-6m7 6V9m7 11V4"/>'],
+];
+function icon(paths) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = paths;
+  return svg;
+}
+export const topBar = (current) => h('nav', { class: 'menu', 'aria-label': 'Main' },
+  TABS.map(([hash, label, paths]) => h('a', { href: hash, 'aria-current': current === hash ? 'page' : null }, icon(paths), h('span', {}, label))));
 
 export const loadFailed = (retry) => h('div', { role: 'alert' },
   h('p', {}, 'This page needs a connection the first time you open it. Connect, then try again.'),
@@ -61,7 +79,6 @@ export function choices(options, rightIndex, onAnswer, kind = '') {
 
 export function sessionBar(done, onStop) {
   return h('div', { class: 'bar' },
-    h('div', { class: 'track', role: 'progressbar', 'aria-label': 'Session progress', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(done * 100) },
-      h('div', { style: `width:${done * 100}%` })),
+    meter(done, 'Session progress'),
     button('Stop here', onStop, 'link'));
 }
