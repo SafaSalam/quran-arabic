@@ -1,10 +1,10 @@
 import { app, quran, update } from '../app-state.js';
 import { toDay } from '../days.js';
 import { buildSteps } from '../exercises.js';
-import { loadRoots, loadSurah, place } from '../quran.js';
+import { loadRoots, loadSurah, place, soundOf } from '../quran.js';
 import * as schedule from '../schedule.js';
 import { folio } from '../folio.js';
-import { arabic, button, choices, feedback, h, loadFailed, percent, plural, sessionBar, show, star, topBar } from '../ui.js';
+import { arabic, button, choices, feedback, h, listenButton, loadFailed, percent, plural, sessionBar, show, star, topBar } from '../ui.js';
 import { reminder } from './settings.js';
 import { rootDetails } from './word.js';
 
@@ -61,22 +61,25 @@ function meetStep({ key }) {
     session.steps = session.steps.filter((s, i) => i <= session.at || s.key !== key);
     next();
   };
+  const listen = listenButton([soundOf(word)]);
   show(bar(), h('main', { class: 'focus' },
     h('h1', { class: 'ask' }, 'New word'),
     h('p', { lang: 'ar', class: 'word' }, word.ar),
     app.state.showSay && h('p', { class: 'say' }, word.say),
-    h('p', { class: 'prompt' }, word.meaning),
+    h('p', { class: 'prompt' }, word.meaning), listen,
     h('div', { class: 'context' },
       h('p', { lang: 'ar' }, row.flatMap((w, i) => [h('span', { class: i === position - 1 && 'here' }, w[0]), ' '])),
       h('p', { class: 'quiet' }, `${place(quran, word.at)}. Here it means “${row[position - 1][2].replace(/[.,;]+$/, '')}”.`)),
     root,
     h('div', { class: 'actions stick' }, button('Got it', next, 'primary'), button('I know this already', known))));
+  if (app.state.hear) listen.listen();
 }
 
 function wordStep(step) {
   const word = quran.byKey.get(step.key);
   const toArabic = step.ask === 'arabic';
   const result = feedback(next);
+  const listen = listenButton([soundOf(word)], { compact: toArabic });
   const options = step.choices.map((key) => {
     const option = quran.byKey.get(key);
     return toArabic ? [arabic(option.ar), app.state.showSay && h('span', { class: 'say' }, option.say)] : option.meaning;
@@ -87,13 +90,15 @@ function wordStep(step) {
       // Ask again a little later in this session.
       session.steps.splice(Math.min(session.steps.length, session.at + 3), 0, { ...step, choices: [...step.choices].reverse(), again: true });
     }
-    result.say(right ? (word.count === 1 ? 'Yes. This word appears once in the Quran.' : `Yes. This word appears ${word.count.toLocaleString('en')} times in the Quran.`)
+    result.say(toArabic && listen, right ? (word.count === 1 ? 'Yes. This word appears once in the Quran.' : `Yes. This word appears ${word.count.toLocaleString('en')} times in the Quran.`)
       : [arabic(word.ar), ` means “${word.meaning}”. You’ll see it again in a moment.`]);
+    if (toArabic && app.state.hear) listen.listen();
   };
   show(bar(), h('main', { class: 'focus' }, h('div', { class: 'stage' },
     h('h1', { class: 'ask' }, toArabic ? 'Which word means this?' : 'What does this mean?'),
-    toArabic ? h('p', { class: 'prompt' }, word.meaning) : [h('p', { lang: 'ar', class: 'word' }, word.ar), app.state.showSay && h('p', { class: 'say' }, word.say)]),
+    toArabic ? h('p', { class: 'prompt' }, word.meaning) : [h('p', { lang: 'ar', class: 'word' }, word.ar), app.state.showSay && h('p', { class: 'say' }, word.say), listen]),
     choices(options, step.choices.indexOf(step.key), answer, toArabic ? 'arabic' : ''), result.box));
+  if (!toArabic && app.state.hear) listen.listen();
 }
 
 // Verses that became fully known with today's words.
@@ -115,13 +120,17 @@ function readStep({ fresh }) {
   return show(bar(), h('main', {},
     h('h1', {}, verses.length === 1 ? 'You know every word of this verse' : `You know every word of these ${verses.length} verses`),
     h('p', {}, 'Work out the meaning yourself. Tap any word to check it.'),
-    verses.map(({ surah, verse, words }) => h('section', { class: 'ayah' },
-      h('h2', { class: 'quiet' }, `${quran.surahs[surah - 1].name}, verse ${verse}`),
-      h('div', { class: 'words' }, words.map((w) => {
+    verses.map(({ surah, verse, words }) => {
+      const tiles = words.map((w) => {
         const reveal = h('button', { type: 'button', class: 'w met', 'aria-expanded': 'false', onclick: () => { reveal.classList.add('open'); reveal.setAttribute('aria-expanded', 'true'); } },
           arabic(w[0]), app.state.showSay && h('span', { class: 'say' }, w[1]), h('span', { class: 'm' }, w[2]));
         return reveal;
-      }), star(verse)))),
+      });
+      return h('section', { class: 'ayah' },
+        h('h2', { class: 'quiet' }, `${quran.surahs[surah - 1].name}, verse ${verse}`),
+        h('div', { class: 'words' }, tiles, star(verse),
+          listenButton(words.map((_, i) => `${surah}:${verse}:${i + 1}`), { label: 'Listen to this verse', compact: true, words: tiles })));
+    }),
     h('div', { class: 'actions' }, button('I’ve read it', next, 'primary'))));
 }
 

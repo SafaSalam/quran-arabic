@@ -13,7 +13,7 @@ export const habits = {
 
 export const PER_DAY = [5, 10, 15];
 
-export const newState = () => ({ habit: null, time: '06:00', showSay: true, showMet: false, perDay: 5, reminded: false, progress: newProgress() });
+export const newState = () => ({ habit: null, time: '06:00', showSay: true, showMet: false, hear: false, perDay: 5, reminded: false, progress: newProgress() });
 
 const isDay = (value) => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) && !Number.isNaN(Date.parse(value));
 
@@ -31,6 +31,7 @@ export function readState(data, quran) {
     time: /^([01]\d|2[0-3]):[0-5]\d$/.test(data.time) ? data.time : '06:00',
     showSay: data.showSay !== false,
     showMet: data.showMet === true,
+    hear: data.hear === true,
     perDay: PER_DAY.includes(data.perDay) ? data.perDay : 5,
     reminded: data.reminded === true,
     progress: {
