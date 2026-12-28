@@ -1,6 +1,6 @@
 // Uses the network when there is one, so updates arrive straight away, and the
 // saved copy when there is not.
-const CACHE = 'ayah-by-ayah-v4';
+const CACHE = 'ayah-by-ayah-v5';
 const FILES = [
   './', 'styles.css', 'manifest.webmanifest', 'data/words.json', 'data/roots.json', 'data/grammar.json', 'data/surahs/1.json', 'data/surahs/2.json', 'data/sounds/1.json', 'data/sounds/2.json',
   'src/app.js', 'src/app-state.js', 'src/audio.js', 'src/calendar.js', 'src/days.js', 'src/exercises.js', 'src/folio.js', 'src/quran.js', 'src/schedule.js', 'src/store.js', 'src/ui.js',
