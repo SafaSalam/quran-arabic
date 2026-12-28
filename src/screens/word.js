@@ -1,9 +1,10 @@
 // The panel that opens when a word is tapped, and the word's root.
 import { app, cardOf, isLearned, quran, update } from '../app-state.js';
 import { toDay } from '../days.js';
-import { loadRoots, place } from '../quran.js';
+import { stop } from '../audio.js';
+import { loadRoots, place, soundOf } from '../quran.js';
 import * as schedule from '../schedule.js';
-import { arabic, button, h, plural } from '../ui.js';
+import { arabic, button, h, listenButton, plural } from '../ui.js';
 
 const spaced = (root) => [...root].join(' ');
 const RELATIVES = 10;
@@ -20,15 +21,16 @@ export async function rootDetails(word) {
     relatives.length > RELATIVES && h('p', { class: 'quiet' }, `And ${relatives.length - RELATIVES} more.`));
 }
 
-// here: { ar, say, meaning, grammar } when opened from a verse
+// here: { at, ar, say, meaning, grammar } when opened from a verse
 export async function openWord(word, here = null) {
   const root = h('div', {}, h('p', { class: 'quiet' }, 'Loading the root…'));
   const status = h('p', { role: 'status', class: 'quiet' });
   const actions = h('div', { class: 'actions' });
-  const dialog = h('dialog', { 'aria-label': `${word.say}: ${word.meaning}`, onclose: () => dialog.remove(), onclick: (e) => e.target === dialog && dialog.close() },
+  const dialog = h('dialog', { 'aria-label': `${word.say}: ${word.meaning}`, onclose: () => { stop(); dialog.remove(); }, onclick: (e) => e.target === dialog && dialog.close() },
     h('div', { class: 'panel' },
       h('p', { lang: 'ar', class: 'word' }, here?.ar ?? word.ar),
       app.state.showSay && h('p', { class: 'say' }, here?.say ?? word.say),
+      listenButton([here?.at ?? soundOf(word)]),
       here && h('dl', {},
         h('div', {}, h('dt', {}, 'In this verse'), h('dd', {}, here.meaning)),
         h('div', {}, h('dt', {}, 'Form'), h('dd', {}, here.grammar))),
