@@ -141,10 +141,10 @@ figcaption a { display: inline-block; padding: .5rem; color: #b3c3dc; text-under
 .surah-title { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .surah-title [lang=ar] { color: var(--gold); font-size: 2.1rem; line-height: 1.9; white-space: nowrap; }
 .surah-title h1 { margin: 0; }
+.verses > button { width: 100%; }
 .ayah { padding: 1.1rem 0; scroll-margin-top: .5rem; border-bottom: 1px solid var(--rule); content-visibility: auto; contain-intrinsic-size: auto 14rem; }
 .ayah h2 { font-size: 1rem; font-weight: 400; }
 .words .star { margin: 1.3rem .4rem 0; }
-.measured .ayah { content-visibility: visible; }
 .words { margin-top: -.9rem; direction: rtl; display: flex; flex-wrap: wrap; gap: .4rem .35rem; }
 .w { direction: rtl; display: flex; flex-direction: column; align-items: center; border: 0; padding: 0 .5rem .4rem; min-width: 3rem; max-width: 10rem; font-weight: 300; line-height: 1.3; }
 @media (hover: hover) { .w:hover { background: var(--indigo-raised); } }

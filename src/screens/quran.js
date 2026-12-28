@@ -102,30 +102,38 @@ function drawVerses(body, id, verses, verseWanted) {
       arabic(w[0]), app.state.showSay && h('span', { class: 'say' }, w[1]),
       h('span', { class: 'm' }, w[2]), !isNew && h('span', { class: 'sr-only' }, ', met before'));
   };
-  let drawn = 0;
+  const section = (number) => {
+    const verse = verses[number - 1];
+    const places = verse.map((_, j) => `${id}:${number}:${j + 1}`);
+    const tiles = verse.map((w, j) => wordButton(w, places[j]));
+    return h('section', { class: 'ayah', 'aria-label': `Verse ${number}` }, h('h2', { class: 'sr-only' }, `Verse ${number}`),
+      h('div', { class: 'words' }, tiles, star(number), listenButton(places, { label: `Listen to verse ${number}`, compact: true, words: tiles })));
+  };
+  const sections = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => section(from + i));
+
+  // Opening at a verse starts there: drawing a long surah up to it takes seconds on a phone.
+  let first = Math.min(verseWanted, verses.length);
+  let last = first - 1;
+  const earlier = button('Show earlier verses', () => {
+    const from = Math.max(1, first - CHUNK);
+    const added = sections(from, first - 1);
+    earlier.after(...added);
+    first = from;
+    if (first === 1) earlier.remove();
+    added.at(-1).scrollIntoView({ block: 'end' });
+  });
   const end = h('div', { class: 'end' });
   const more = () => {
-    end.before(...verses.slice(drawn, drawn + CHUNK).map((verse, i) => {
-      const number = drawn + i + 1;
-      const places = verse.map((_, j) => `${id}:${number}:${j + 1}`);
-      const tiles = verse.map((w, j) => wordButton(w, places[j]));
-      return h('section', { class: 'ayah', 'aria-label': `Verse ${number}` }, h('h2', { class: 'sr-only' }, `Verse ${number}`),
-        h('div', { class: 'words' }, tiles, star(number), listenButton(places, { label: `Listen to verse ${number}`, compact: true, words: tiles })));
-    }));
-    drawn += CHUNK;
-    if (drawn >= verses.length) watcher.disconnect();
+    const to = Math.min(verses.length, last + CHUNK);
+    end.before(...sections(last + 1, to));
+    last = to;
+    if (last === verses.length) watcher.disconnect();
     else { watcher.unobserve(end); watcher.observe(end); }
   };
   const watcher = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && more(), { rootMargin: '1200px' });
-  wrap.append(end);
-  do more(); while (drawn < Math.min(verseWanted, verses.length));
-  if (verseWanted > 1) {
-    // Verse heights are estimates until drawn, so draw the ones above for real before jumping.
-    const verse = wrap.children[Math.min(verseWanted, verses.length) - 1];
-    wrap.classList.add('measured');
-    verse.scrollIntoView();
-    document.fonts.ready.then(() => verse.isConnected && verse.scrollIntoView());
-  }
+  wrap.append(...(first > 1 ? [earlier] : []), end);
+  more();
+  if (first > 1) wrap.querySelector('.ayah').scrollIntoView();
 }
 
 function drawList(body, fresh, roots) {
