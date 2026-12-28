@@ -2,7 +2,7 @@
 // gold and their meaning stays hidden until it is asked for.
 import { app, isLearned, quran, update } from '../app-state.js';
 import { isFirst, loadRoots, loadSurah } from '../quran.js';
-import { arabic, button, h, loadFailed, plural, show, topBar } from '../ui.js';
+import { arabic, button, h, loadFailed, plural, show, star, topBar } from '../ui.js';
 import { openWord } from './word.js';
 
 const CHUNK = 15;
@@ -13,8 +13,20 @@ export function surahListScreen() {
   const results = h('ul', { class: 'found' });
   const plainArabic = (text) => text.normalize('NFKD').replace(/[^\u0621-\u064A\u0671]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي');
   const plainLatin = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036fʿʾ'-]/g, '');
-  const list = h('ol', { class: 'surahs' }, quran.surahs.map((s) => h('li', {},
-    h('a', { href: `#quran/${s.id}` }, h('span', { class: 'number' }, String(s.id)), h('span', {}, s.name), arabic(s.ar)))));
+  const known = quran.surahs.map(() => [0, 0]);
+  for (const word of quran.words) {
+    const count = known[Number(word.at.split(':')[0]) - 1];
+    count[1] += 1;
+    if (isLearned(word.key)) count[0] += 1;
+  }
+  const progress = ([learned, all]) => {
+    if (all === 0) return 'All repeats';
+    if (learned === 0) return plural(all, 'new word');
+    return learned === all ? `All ${all.toLocaleString('en')} learned` : `${learned.toLocaleString('en')} of ${all.toLocaleString('en')} new words learned`;
+  };
+  const list = h('ol', { class: 'surahs' }, quran.surahs.map((s, i) => h('li', { class: known[i][1] > 0 && known[i][0] === known[i][1] && 'learned' },
+    h('a', { href: `#quran/${s.id}`, style: `--known:${known[i][1] ? (known[i][0] / known[i][1]) * 100 : 0}%` }, star(s.id),
+      h('span', {}, s.name, h('span', { class: 'quiet' }, progress(known[i]))), arabic(s.ar)))));
   const search = (event) => {
     const text = event.target.value.trim();
     list.hidden = Boolean(text);
@@ -33,7 +45,7 @@ export function surahListScreen() {
       arabic(w.ar), h('span', {}, w.meaning), h('span', { class: 'quiet' }, plural(w.count, 'time')))))
       : [h('li', {}, 'No word matches. Try an English meaning, like “mercy”.')]));
   };
-  show(topBar('#quran'), h('main', {},
+  show(topBar('#quran'), h('main', { class: 'wide' },
     h('h1', {}, 'Every word of the Quran'),
     h('p', {}, `${quran.totalWords.toLocaleString('en')} words are written in the Quran, but only ${quran.words.length.toLocaleString('en')} are different. Start at Al-Fatihah and the new words get fewer as you go.`),
     h('label', { class: 'search' }, h('span', {}, 'Find a word'), h('input', { type: 'search', autocomplete: 'off', oninput: search })),
@@ -42,6 +54,9 @@ export function surahListScreen() {
 
 export async function surahScreen(id, view = 'verses') {
   const surah = quran.surahs[id - 1];
+  // #quran/2/150 opens at a verse.
+  const verseWanted = Number(view) || 1;
+  if (Number(view)) view = 'verses';
   if (!surah) return surahListScreen();
   const stay = location.hash;
   let verses;
@@ -58,9 +73,9 @@ export async function surahScreen(id, view = 'verses') {
   const body = h('div', {});
   const tab = (name, label) => h('a', { href: `#quran/${id}${name === 'verses' ? '' : '/new'}`, 'aria-current': view === name ? 'page' : null }, label);
 
-  show(topBar('#quran'), h('main', {},
+  show(topBar('#quran'), h('main', { class: 'wide' },
     h('a', { href: '#quran', class: 'back' }, 'All surahs'),
-    h('h1', {}, surah.name),
+    h('header', { class: 'surah-title' }, h('h1', {}, surah.name), arabic(surah.ar)),
     h('p', {}, fresh.length === 0 ? `All ${total} words here were met in earlier surahs.`
       : `${plural(fresh.length, 'new word')}. The other ${plural(total - fresh.length, 'word')} here ${total - fresh.length === 1 ? 'is a repeat' : 'are repeats'} of ones you’ve met.`),
     h('div', { class: 'tabs' }, tab('verses', 'Verse by verse'), tab('new', 'New words only')),
@@ -68,11 +83,11 @@ export async function surahScreen(id, view = 'verses') {
     h('div', { class: 'actions' }, id > 1 && h('a', { class: 'button', href: `#quran/${id - 1}` }, `Back to ${quran.surahs[id - 2].name}`),
       id < 114 && h('a', { class: 'button', href: `#quran/${id + 1}` }, `Next: ${quran.surahs[id].name}`))));
   if (view === 'new') drawList(body, fresh, roots);
-  else drawVerses(body, id, verses);
+  else drawVerses(body, id, verses, verseWanted);
   return undefined;
 }
 
-function drawVerses(body, id, verses) {
+function drawVerses(body, id, verses, verseWanted) {
   const wrap = h('div', { class: app.state.showMet ? 'verses show-met' : 'verses' });
   const toggle = h('input', { type: 'checkbox', checked: app.state.showMet, onchange: () => {
     update({ showMet: toggle.checked });
@@ -92,8 +107,8 @@ function drawVerses(body, id, verses) {
   const more = () => {
     end.before(...verses.slice(drawn, drawn + CHUNK).map((verse, i) => {
       const number = drawn + i + 1;
-      return h('section', { class: 'ayah', 'aria-label': `Verse ${number}` }, h('h2', {}, String(number)),
-        h('div', { class: 'words' }, verse.map((w, j) => wordButton(w, `${id}:${number}:${j + 1}`))));
+      return h('section', { class: 'ayah', 'aria-label': `Verse ${number}` }, h('h2', { class: 'sr-only' }, `Verse ${number}`),
+        h('div', { class: 'words' }, verse.map((w, j) => wordButton(w, `${id}:${number}:${j + 1}`)), star(number)));
     }));
     drawn += CHUNK;
     if (drawn >= verses.length) watcher.disconnect();
@@ -101,7 +116,14 @@ function drawVerses(body, id, verses) {
   };
   const watcher = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && more(), { rootMargin: '1200px' });
   wrap.append(end);
-  more();
+  do more(); while (drawn < Math.min(verseWanted, verses.length));
+  if (verseWanted > 1) {
+    // Verse heights are estimates until drawn, so draw the ones above for real before jumping.
+    const verse = wrap.children[Math.min(verseWanted, verses.length) - 1];
+    wrap.classList.add('measured');
+    verse.scrollIntoView();
+    document.fonts.ready.then(() => verse.isConnected && verse.scrollIntoView());
+  }
 }
 
 function drawList(body, fresh, roots) {
