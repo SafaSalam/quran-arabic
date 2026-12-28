@@ -3,7 +3,7 @@ import { toDay } from '../days.js';
 import { shuffle } from '../exercises.js';
 import { loadGrammar } from '../quran.js';
 import * as schedule from '../schedule.js';
-import { arabic, button, choices, feedback, h, loadFailed, sessionBar, show, topBar } from '../ui.js';
+import { arabic, button, choices, feedback, h, loadFailed, sessionBar, show, star, topBar } from '../ui.js';
 
 const flat = (parts) => parts.flatMap((part) => part.lessons);
 
@@ -22,15 +22,15 @@ export const nextGrammar = (lessons) => lessons.findIndex((_, i) => !app.state.p
 export const grammarListScreen = () => withLessons((parts) => {
   let number = 0;
   const next = nextGrammar(flat(parts));
-  show(topBar('#grammar'), h('main', {},
+  show(topBar('#grammar'), h('main', { class: 'wide' },
     h('h1', {}, 'Grammar'),
     h('p', {}, 'Twenty short lessons, each using phrases from the Quran. They build on each other, so take them in order. Two a week is plenty.'),
-    parts.map((part) => h('section', {}, h('h2', {}, part.name), h('ol', { class: 'lessons', start: number + 1 }, part.lessons.map((lesson) => {
+    h('div', { class: 'parts' }, parts.map((part) => h('section', {}, h('h2', {}, part.name), h('ol', { class: 'lessons', start: number + 1 }, part.lessons.map((lesson) => {
       const i = number++;
       const done = app.state.progress.grammar.includes(i);
-      return h('li', { class: done && 'learned' }, h('a', { href: `#grammar/${i + 1}` }, h('span', { class: 'number' }, String(i + 1)), h('span', {}, lesson.title),
+      return h('li', { class: done ? 'learned' : i === next && 'next' }, h('a', { href: `#grammar/${i + 1}` }, star(i + 1), h('span', {}, lesson.title),
         (done || i === next) && h('span', { class: 'quiet' }, done ? 'Done' : 'Next')));
-    }))))));
+    })))))));
 });
 
 export const grammarScreen = (number) => withLessons((parts) => {
@@ -57,9 +57,9 @@ function ask(lesson, number, count) {
     const q = queue[at];
     const options = shuffle([q.right, ...q.wrong]);
     const result = feedback(() => { at += 1; step(); });
-    return show(sessionBar(at / queue.length, () => grammarScreen(number)), h('main', {},
-      h('h1', {}, q.ask),
-      q.word && [h('p', { lang: 'ar', class: 'word' }, q.word.ar), app.state.showSay && h('p', { class: 'say' }, q.word.say)],
+    return show(sessionBar(at / queue.length, () => grammarScreen(number)), h('main', { class: 'focus' }, h('div', { class: 'stage' },
+      h('h1', { class: q.word && 'ask' }, q.ask),
+      q.word && [h('p', { lang: 'ar', class: 'word' }, q.word.ar), app.state.showSay && h('p', { class: 'say' }, q.word.say)]),
       choices(options, options.indexOf(q.right), (right) => {
         if (!right) { missed += 1; queue.push(q); }
         result.say(right ? 'Yes.' : `It’s “${q.right}”. This one will come back at the end.`);
