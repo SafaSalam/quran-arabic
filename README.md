@@ -8,6 +8,7 @@ The Quran has 77,429 written words, but only about 4,800 different ones. Because
 
 - **Words:** all 114 surahs, word by word. New words are white. Words you've met are gold, with the meaning hidden until you tap.
 - **Roots:** each word shows its root, what the root means, and other words that grow from it.
+- **Listening:** hear any word, whole verses word by word, and the grammar examples. This needs a connection.
 - **Grammar:** 20 short lessons, with examples and questions from the Quran.
 - **Daily practice:** 5, 10 or 15 new words a day, plus spaced reviews. When you know every word of a verse, you read it.
 
@@ -43,6 +44,8 @@ After editing either one, rebuild the data. This downloads the sources the first
 ```bash
 npm run build:quran
 ```
+
+`npm run build:sounds` finds each word's recording again. Run it only when moving to a newer version of the recordings, and change `REVISION` in both `scripts/build-sounds.mjs` and `src/audio.js` first.
 
 ## How words are counted
 
