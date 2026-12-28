@@ -32,6 +32,9 @@ export const place = (quran, at) => {
   return `${quran.surahs[surah - 1].name}, verse ${verse}`;
 };
 
+// Where to hear a word exactly as its card shows it.
+export const soundOf = (word) => word.sound ?? word.at;
+
 // A written word is new where its dictionary word first appears in the Quran.
 export const isFirst = (quran, wordId, at) => quran.words[wordId].at === at;
 

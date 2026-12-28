@@ -11,7 +11,7 @@ async function wordsAt(reference) {
   const [from, to = from] = range.split('-').map(Number);
   const words = surahs.get(surah)[verse - 1].slice(from - 1, to);
   if (words.length !== to - from + 1) throw new Error(`${reference} is not in the Quran text`);
-  return { at: `${surah}:${verse}`, ar: words.map((w) => w[0]).join(' '), say: [pronounce(words[0][0], true), ...words.slice(1).map((w) => w[1])].join(' ') };
+  return { at: `${surah}:${verse}`, from, count: words.length, ar: words.map((w) => w[0]).join(' '), say: [pronounce(words[0][0], true), ...words.slice(1).map((w) => w[1])].join(' ') };
 }
 
 const built = [];
