@@ -2,7 +2,7 @@
 // gold and their meaning stays hidden until it is asked for.
 import { app, isLearned, quran, update } from '../app-state.js';
 import { isFirst, loadRoots, loadSurah } from '../quran.js';
-import { arabic, button, h, loadFailed, plural, show, star, topBar } from '../ui.js';
+import { arabic, button, h, listenButton, loadFailed, plural, show, star, topBar } from '../ui.js';
 import { openWord } from './word.js';
 
 const CHUNK = 15;
@@ -98,7 +98,7 @@ function drawVerses(body, id, verses, verseWanted) {
 
   const wordButton = (w, at) => {
     const isNew = isFirst(quran, w[3], at);
-    return h('button', { type: 'button', class: isNew ? 'w new' : 'w met', onclick: () => openWord(quran.words[w[3]], { ar: w[0], say: w[1], meaning: w[2], grammar: quran.grammar[w[4]] }) },
+    return h('button', { type: 'button', class: isNew ? 'w new' : 'w met', onclick: () => openWord(quran.words[w[3]], { at, ar: w[0], say: w[1], meaning: w[2], grammar: quran.grammar[w[4]] }) },
       arabic(w[0]), app.state.showSay && h('span', { class: 'say' }, w[1]),
       h('span', { class: 'm' }, w[2]), !isNew && h('span', { class: 'sr-only' }, ', met before'));
   };
@@ -107,8 +107,10 @@ function drawVerses(body, id, verses, verseWanted) {
   const more = () => {
     end.before(...verses.slice(drawn, drawn + CHUNK).map((verse, i) => {
       const number = drawn + i + 1;
+      const places = verse.map((_, j) => `${id}:${number}:${j + 1}`);
+      const tiles = verse.map((w, j) => wordButton(w, places[j]));
       return h('section', { class: 'ayah', 'aria-label': `Verse ${number}` }, h('h2', { class: 'sr-only' }, `Verse ${number}`),
-        h('div', { class: 'words' }, verse.map((w, j) => wordButton(w, `${id}:${number}:${j + 1}`)), star(number)));
+        h('div', { class: 'words' }, tiles, star(number), listenButton(places, { label: `Listen to verse ${number}`, compact: true, words: tiles })));
     }));
     drawn += CHUNK;
     if (drawn >= verses.length) watcher.disconnect();
@@ -135,7 +137,7 @@ function drawList(body, fresh, roots) {
     list.append(...fresh.slice(drawn, drawn + 60).map(([w, verse]) => {
       const word = quran.words[w[3]];
       return h('li', { class: isLearned(word.key) && 'learned' },
-        h('button', { type: 'button', onclick: () => openWord(word, { ar: w[0], say: w[1], meaning: w[2], grammar: quran.grammar[w[4]] }) },
+        h('button', { type: 'button', onclick: () => openWord(word, { at: word.at, ar: w[0], say: w[1], meaning: w[2], grammar: quran.grammar[w[4]] }) },
           arabic(word.ar), h('span', { class: 'm' }, word.meaning, app.state.showSay && h('span', { class: 'say' }, word.say))),
         h('p', { class: 'from' }, word.root ? [arabic([...word.root].join(' ')), ` ${firstIdea(roots[word.root])}`] : 'No root', h('span', { class: 'quiet' }, ` Verse ${verse}`)));
     }));

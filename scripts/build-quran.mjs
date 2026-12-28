@@ -191,7 +191,7 @@ locations.forEach((at, i) => {
   const word = words.get(key);
   word.count += 1;
   const ar = plain(textAt.get(at));
-  if (!word.forms.has(ar)) word.forms.set(ar, { ar, say: say(at, i, true), rank: messiness(segments, ar), count: 0, tally: new Map() });
+  if (!word.forms.has(ar)) word.forms.set(ar, { ar, say: say(at, i, true), rank: messiness(segments, ar), count: 0, at, tally: new Map() });
   const form = word.forms.get(ar);
   form.count += 1;
   const short = core(glosses[i]);
@@ -268,8 +268,8 @@ for (const surah of quran) {
 }
 
 const list = index.map((word) => {
-  const { ar, say } = word.form;
-  return { key: word.key, ar, say, meaning: shortMeaning(word), ...(word.root && { root: word.root }), count: word.count, at: word.at };
+  const { ar, say, at } = word.form;
+  return { key: word.key, ar, say, meaning: shortMeaning(word), ...(word.root && { root: word.root }), count: word.count, at: word.at, ...(at !== word.at && { sound: at }) };
 });
 await writeFile('data/words.json', JSON.stringify({ totalWords: locations.length, surahs: chapters, grammar, words: list }));
 await writeFile('data/roots.json', JSON.stringify({ roots, definitions: index.map((word) => word.definition ?? null) }));

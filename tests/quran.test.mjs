@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildSteps, tooClose, wordQuestion } from '../src/exercises.js';
-import { isFirst, prepare } from '../src/quran.js';
+import { find } from '../src/audio.js';
+import { isFirst, prepare, soundOf } from '../src/quran.js';
 import { newProgress, planSession, recordAnswer } from '../src/schedule.js';
 import { pronounce } from '../scripts/pronounce.mjs';
 
@@ -71,4 +72,31 @@ test('pronunciation follows the marks on the word', () => {
   const cases = { 'ٱلرَّحْمَٰنِ': 'ar-raḥmāni', 'ٱللَّهِ': 'allāhi', 'ٱلْمُتَّقِينَ': 'al-muttaqīna', 'ٱلصَّلَوٰةَ': 'aṣ-ṣalāta', 'شَىْءٍ': 'shayʾin', 'ءَامَنُوا۟': 'āmanū', 'ٱعْبُدُوا۟': 'uʿbudū', 'ٱهْدِنَا': 'ihdinā', 'هُدًى': 'hudan', 'أُو۟لَٰٓئِكَ': 'ulāʾika' };
   for (const [ar, say] of Object.entries(cases)) assert.equal(pronounce(ar, true), say);
   assert.equal(pronounce('وَٱلنَّاسِ'), 'wan-nāsi');
+});
+
+test('every written word has a recording, and their positions add up', () => {
+  let next = null;
+  surahs.forEach((verses, s) => {
+    const { from, spans } = read(`sounds/${s + 1}.json`);
+    assert.deepEqual(spans.map((v) => v.length), verses.map((v) => v.length));
+    if (next !== null) assert.equal(from, next);
+    next = from + spans.flat().reduce((sum, n) => sum + Math.abs(n), 0);
+  });
+});
+
+test('a recording is found in the archive or in its own file', () => {
+  const [first, second] = [read('sounds/1.json'), read('sounds/2.json')];
+  assert.deepEqual(find(first, '1:1:3'), { file: '001_001_003.mp3' });
+  assert.deepEqual(find(first, '1:2:1'), { from: 191, to: 21719 });
+  assert.deepEqual(find(second, '2:281:8'), { file: 'fixes/002_281_008.mp3' });
+  const [a, b] = [find(second, '2:281:7'), find(second, '2:281:9')];
+  assert.equal(b.from - a.to, Math.abs(second.spans[280][7]) + 120);
+});
+
+test('a word card plays exactly the form it shows', () => {
+  const plain = (ar) => ar.replace(/[\u06D6-\u06DC\u06DE\u06E9]/g, '').trim();
+  for (const word of quran.words) {
+    const [s, v, i] = soundOf(word).split(':').map(Number);
+    assert.deepEqual([surahs[s - 1][v - 1][i - 1][3], plain(surahs[s - 1][v - 1][i - 1][0])], [word.id, word.ar]);
+  }
 });

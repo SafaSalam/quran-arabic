@@ -27,6 +27,10 @@ export const sayFields = () => group('Can you read Arabic letters?',
   radio('say', app.state.showSay, 'Not well, show pronunciation', () => update({ showSay: true })),
   radio('say', !app.state.showSay, 'Yes, Arabic only', () => update({ showSay: false })));
 
+export const hearFields = () => group('Play each word aloud?',
+  radio('hear', !app.state.hear, 'Only when I tap Listen', () => update({ hear: false })),
+  radio('hear', app.state.hear, 'Automatically', () => update({ hear: true })));
+
 function download(name, type, text) {
   const link = h('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
   link.click();
@@ -64,7 +68,7 @@ export function settingsScreen() {
   const link = (href, label) => h('a', { href }, label);
   show(topBar('#progress'), h('main', {},
     h('a', { href: '#progress', class: 'back' }, 'Progress'),
-    h('h1', {}, 'Settings'), habitFields(), paceFields(), sayFields(), reminder('Daily reminder'),
+    h('h1', {}, 'Settings'), habitFields(), paceFields(), sayFields(), hearFields(), reminder('Daily reminder'),
     h('section', {}, h('h2', {}, 'Move your progress'),
       h('p', {}, 'Progress is kept on this device only. Save a backup to move it to another phone or browser.'),
       h('div', { class: 'actions', style: 'margin-top:1rem' },
@@ -73,6 +77,7 @@ export function settingsScreen() {
       status),
     h('section', { class: 'sources' }, h('h2', {}, 'Where the content comes from'),
       h('p', {}, 'Quran text: ', link('https://tanzil.info', 'Tanzil'), '. Word meanings and grammar labels: ', link('https://corpus.quran.com', 'Quranic Arabic Corpus'),
+        '. Recordings: ', link('https://huggingface.co/datasets/quranhive/quran_word_by_word_audio', 'QuranHive'), ' (CC BY 4.0)',
         '. Roots: ', link('https://github.com/kwanite/quran-roots-dictionary', 'Quran Roots Dictionary'), ', which was written with AI from classical dictionaries.'),
       h('p', {}, 'The grammar lessons and some short meanings were drafted with AI and still need checking by a scholar. For interpretation, use a trusted translation and tafsir.'))));
 }

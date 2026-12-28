@@ -3,7 +3,10 @@ import { toDay } from '../days.js';
 import { shuffle } from '../exercises.js';
 import { loadGrammar } from '../quran.js';
 import * as schedule from '../schedule.js';
-import { arabic, button, choices, feedback, h, loadFailed, sessionBar, show, star, topBar } from '../ui.js';
+import { arabic, button, choices, feedback, h, listenButton, loadFailed, sessionBar, show, star, topBar } from '../ui.js';
+
+// The places of an example's words in the Quran.
+const placesOf = ({ at, from, count }) => Array.from({ length: count }, (_, i) => `${at}:${from + i}`);
 
 const flat = (parts) => parts.flatMap((part) => part.lessons);
 
@@ -43,7 +46,7 @@ export const grammarScreen = (number) => withLessons((parts) => {
     lesson.table && h('table', {}, h('tbody', {}, lesson.table.map(([ar, say, meaning]) =>
       h('tr', {}, h('td', {}, arabic(ar)), h('td', { class: 'say' }, say), h('td', {}, meaning))))),
     h('h2', { style: 'margin-top:2rem' }, 'In the Quran'),
-    h('ul', { class: 'examples' }, lesson.examples.map((e) => h('li', {}, arabic(e.ar),
+    h('ul', { class: 'examples' }, lesson.examples.map((e) => h('li', {}, h('div', { class: 'heading' }, arabic(e.ar), listenButton(placesOf(e), { label: `Listen: ${e.meaning}`, compact: true })),
       app.state.showSay && h('span', { class: 'say' }, e.say), h('span', { class: 'meaning' }, e.meaning), h('span', { class: 'quiet' }, [e.note, `(${e.at})`].filter(Boolean).join(' '))))),
     h('div', { class: 'actions' }, button(`Answer ${lesson.questions.length} questions`, () => ask(lesson, number, flat(parts).length), 'primary'))));
 });
@@ -59,7 +62,7 @@ function ask(lesson, number, count) {
     const result = feedback(() => { at += 1; step(); });
     return show(sessionBar(at / queue.length, () => grammarScreen(number)), h('main', { class: 'focus' }, h('div', { class: 'stage' },
       h('h1', { class: q.word && 'ask' }, q.ask),
-      q.word && [h('p', { lang: 'ar', class: 'word' }, q.word.ar), app.state.showSay && h('p', { class: 'say' }, q.word.say)]),
+      q.word && [h('p', { lang: 'ar', class: 'word' }, q.word.ar), app.state.showSay && h('p', { class: 'say' }, q.word.say), listenButton(placesOf(q.word))]),
       choices(options, options.indexOf(q.right), (right) => {
         if (!right) { missed += 1; queue.push(q); }
         result.say(right ? 'Yes.' : `It’s “${q.right}”. This one will come back at the end.`);
