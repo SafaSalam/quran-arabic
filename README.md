@@ -1,8 +1,19 @@
 # Ayah by Ayah
 
+[![Open the app](https://img.shields.io/badge/Open%20the%20app-2EA44F)](https://safasalam.github.io/quran-arabic/)
+[![CI](https://github.com/SafaSalam/quran-arabic/actions/workflows/test.yml/badge.svg)](https://github.com/SafaSalam/quran-arabic/actions/workflows/test.yml)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![PWA](https://img.shields.io/badge/PWA-5A0FC8?logo=pwa&logoColor=white)
+
 Learn the meaning of every word in the Quran, in the order the Quran uses them, starting from Al-Fatihah.
 
 The Quran has 77,429 written words, but only about 4,800 different ones. Because they repeat so much, the new words thin out quickly: by Ya-Sin, only 20 of the surah's 725 words are new.
+
+**[Open it here](https://safasalam.github.io/quran-arabic/)**
+
+| Choosing when to practise | Al-Fatihah, word by word |
+| --- | --- |
+| ![Choosing when to practise](docs/screenshots/start.jpg) | ![Al-Fatihah, word by word](docs/screenshots/word-by-word.jpg) |
 
 ## What it does
 
