@@ -9,6 +9,12 @@ Learn the meaning of every word in the Quran, in the order the Quran uses them, 
 
 The Quran has 77,429 written words, but only about 4,800 different ones. Because they repeat so much, the new words thin out quickly: by Ya-Sin, only 20 of the surah's 725 words are new.
 
+**[Open it here](https://safasalam.github.io/quran-arabic/)**
+
+| Choosing when to practise | Al-Fatihah, word by word |
+| --- | --- |
+| ![Choosing when to practise](docs/screenshots/start.jpg) | ![Al-Fatihah, word by word](docs/screenshots/word-by-word.jpg) |
+
 ## What it does
 
 - **Words:** all 114 surahs, word by word. New words are white. Words you've met are gold, with the meaning hidden until you tap.
